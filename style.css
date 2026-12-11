@@ -1,0 +1,890 @@
+/* =========================================================
+   1. CORES E BASE
+   ========================================================= */
+:root {
+  --fundo: #05070d;
+  --fundo-brilho: #17204a;
+  --texto: #e6ecf5;
+  --texto-suave: #a7b3c6;
+  --sistema: #4da3ff;          /* azul padrão do "Sistema" */
+  --janela: #0a1122;           /* fundo das janelas */
+  --cor: var(--sistema);       /* cada trono/painel troca essa cor */
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 1rem; /* 16px: tamanho mínimo confortável de leitura */
+  color: var(--texto);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 150px, rgba(255, 255, 255, 0.022) 150px 182px),
+    radial-gradient(ellipse 70% 55% at 50% 30%, var(--fundo-brilho), var(--fundo) 75%);
+  background-color: var(--fundo);
+  overflow-x: hidden;
+}
+
+h1, h2, h3,
+.trono-nome, .trono-numero,
+.painel-etiqueta, .notificacao-titulo,
+.topo-sobretitulo, .status dt, .selo, .botao {
+  font-family: "Rajdhani", system-ui, sans-serif;
+}
+
+.leitor-de-tela {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* =========================================================
+   2. CENÁRIO: chão em grade e partículas
+   ========================================================= */
+.chao {
+  position: fixed;
+  left: -50%;
+  bottom: 0;
+  width: 200%;
+  height: 48vh;
+  background-image:
+    linear-gradient(rgba(77, 163, 255, 0.22) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(77, 163, 255, 0.22) 1px, transparent 1px);
+  background-size: 64px 64px;
+  /* --px vem do JavaScript (posição do mouse) e cria o efeito parallax */
+  transform: translateX(calc(var(--px, 0) * -40px)) perspective(420px) rotateX(62deg);
+  transform-origin: bottom;
+  mask-image: linear-gradient(to top, #000 10%, transparent 85%);
+  pointer-events: none;
+}
+
+.particulas {
+  position: fixed;
+  inset: -20px;
+  overflow: hidden;
+  pointer-events: none;
+  transform: translate(calc(var(--px, 0) * -14px), calc(var(--py, 0) * -10px));
+}
+
+.particulas span {
+  position: absolute;
+  left: var(--esq);
+  top: 0;
+  width: var(--tam);
+  height: var(--tam);
+  border-radius: 50%;
+  background: var(--cor-p);
+  box-shadow: 0 0 8px var(--cor-p);
+  opacity: 0;
+  animation: subir var(--dur) linear infinite;
+  animation-delay: var(--atraso);
+}
+
+@keyframes subir {
+  0%   { transform: translateY(105vh); opacity: 0; }
+  15%  { opacity: 0.8; }
+  80%  { opacity: 0.5; }
+  100% { transform: translateY(-5vh); opacity: 0; }
+}
+
+/* =========================================================
+   3. TOPO
+   ========================================================= */
+.topo,
+.salao {
+  position: relative; /* fica acima do chão e das partículas */
+  z-index: 1;
+}
+
+.topo {
+  text-align: center;
+  padding: 3.6rem 1rem 0; /* espaço para a barra de atalhos no topo */
+  transform: translate(calc(var(--px, 0) * 6px), calc(var(--py, 0) * 4px));
+}
+
+.topo-sobretitulo {
+  color: var(--sistema);
+  font-weight: 600;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  font-size: 0.95rem;
+}
+
+.topo h1 {
+  font-size: clamp(2.3rem, 6vw, 3.6rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.1;
+  margin-top: 0.2rem;
+  text-shadow:
+    0 0 12px rgba(77, 163, 255, 0.8),
+    0 0 40px rgba(77, 163, 255, 0.35);
+}
+
+.topo-sub {
+  margin-top: 0.4rem;
+  color: var(--texto-suave);
+  font-size: 1.05rem;
+}
+
+/* =========================================================
+   4. SALÃO E TRONOS
+   ========================================================= */
+.salao {
+  width: min(1100px, 100%);
+  height: min(70vh, 640px);
+  margin: 0 auto;
+  perspective: 900px; /* dá profundidade às inclinações 3D dos tronos */
+}
+
+.rota {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.rota path {
+  fill: none;
+  stroke: var(--sistema);
+  stroke-width: 2;
+  stroke-dasharray: 3 12;
+  opacity: 0.45;
+  vector-effect: non-scaling-stroke;
+  animation: energia 1.6s linear infinite;
+}
+
+@keyframes energia {
+  to { stroke-dashoffset: -30; }
+}
+
+.trono {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  /* --dx, --dy (posição), --rx, --ry (inclinação) e --escala vêm do JavaScript */
+  transform:
+    translate(-50%, -50%)
+    translate3d(var(--dx, 0px), var(--dy, 0px), 0)
+    rotateX(var(--rx, 0deg))
+    rotateY(var(--ry, 0deg))
+    scale(var(--escala, 1));
+  width: clamp(160px, 20vw, 240px);
+  background: none;
+  border: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font: inherit;
+  color: inherit;
+}
+
+/* Feixe de luz vindo de cima */
+.trono::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  bottom: 22%;
+  width: 90%;
+  height: 170%;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--cor) 22%, transparent) 55%,
+    transparent 100%
+  );
+  clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%);
+  opacity: 0.55;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+
+.trono-desenho {
+  width: 100%;
+  aspect-ratio: 240 / 260;
+  animation: pulsar 4s ease-in-out infinite;
+  animation-delay: var(--atraso, 0s);
+  transition: transform 0.3s ease;
+}
+
+/* Partes do desenho: tons da pedra */
+.r-claro  { fill: #6b7187; stroke: #8b91a7; stroke-width: 0.6; stroke-linejoin: round; }
+.r-medio  { fill: #464b5f; stroke: #2a2e3c; stroke-width: 0.6; stroke-linejoin: round; }
+.r-escuro { fill: #2b2f3e; stroke: #1c1f2a; stroke-width: 0.6; stroke-linejoin: round; }
+.r-sombra { fill: #10131b; stroke: #050608; stroke-width: 1; }
+.realce   { opacity: 0.55; }
+.lasca    { fill: none; stroke: #191c26; stroke-width: 1.4; stroke-linecap: round; }
+
+/* Partes que brilham com a cor do trono */
+.aura         { fill: var(--cor); opacity: 0.3; }
+.fenda-brilho { fill: none; stroke: var(--cor); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; opacity: 0.25; }
+.fenda        { fill: none; stroke: color-mix(in srgb, var(--cor) 55%, #fff); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.runa         { fill: none; stroke: var(--cor); stroke-width: 2.2; stroke-linecap: round; }
+.runa-cheia   { fill: var(--cor); }
+.runa-brilho  { fill: var(--cor); opacity: 0.18; }
+.cristal      { fill: color-mix(in srgb, var(--cor) 80%, #fff); stroke: var(--cor); stroke-width: 0.8; opacity: 0.95; }
+
+/* ----- Estandarte atrás do trono ----- */
+.estandarte {
+  position: absolute;
+  z-index: -1;            /* fica atrás do trono, na frente do feixe de luz */
+  left: 50%;
+  top: -44%;
+  width: 78%;
+  aspect-ratio: 120 / 230;
+  margin-left: -39%;      /* centraliza (metade da largura) */
+  transform-origin: top center;
+  animation: balancar 6s ease-in-out infinite;
+  animation-delay: var(--atraso, 0s);
+  pointer-events: none;
+}
+
+.pano          { fill: color-mix(in srgb, var(--cor) 38%, #090b14); }
+.dobra         { fill: #000; opacity: 0.22; }
+.borda-pano    { fill: none; stroke: color-mix(in srgb, var(--cor) 70%, #fff); stroke-width: 1.5; opacity: 0.7; }
+.emblema       { fill: none; stroke: color-mix(in srgb, var(--cor) 55%, #fff); stroke-width: 3; stroke-linecap: round; }
+.emblema-cheio { fill: color-mix(in srgb, var(--cor) 55%, #fff); }
+.emblema-brilho{ fill: var(--cor); opacity: 0.25; }
+.haste         { fill: #8b91a7; }
+.haste-ponta   { fill: #b9bfd2; }
+.borla         { fill: none; stroke: var(--cor); stroke-width: 2; stroke-linecap: round; }
+
+/* O tecido balança levemente, como se houvesse vento no salão */
+@keyframes balancar {
+  0%, 100% { transform: rotate(-1.5deg) skewX(1deg); }
+  50%      { transform: rotate(1.5deg) skewX(-1deg); }
+}
+
+.trono-numero {
+  margin-top: 0.2rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  color: var(--cor);
+}
+
+.trono-nome {
+  position: relative;
+  margin-top: 0.15rem;
+  padding: 0.3rem 1.1rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--texto);
+  background: rgba(8, 14, 30, 0.88);
+  border: 1px solid color-mix(in srgb, var(--cor) 70%, transparent);
+  border-radius: 3px;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--cor) 35%, transparent);
+  transition: background 0.25s, color 0.25s, box-shadow 0.25s;
+}
+
+/* Hover e foco pelo teclado */
+.trono:hover::before,
+.trono:focus-visible::before {
+  opacity: 1;
+}
+
+.trono:hover .trono-desenho,
+.trono:focus-visible .trono-desenho {
+  transform: translateY(-6px) scale(1.06);
+}
+
+.trono:hover .trono-nome,
+.trono:focus-visible .trono-nome {
+  background: var(--cor);
+  color: var(--fundo);
+  box-shadow: 0 0 24px var(--cor);
+}
+
+.trono:focus-visible {
+  outline: none;
+}
+
+.trono:focus-visible .trono-nome {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+
+/* Enquanto é arrastado: cursor de "segurando" e fica na frente dos outros */
+.trono.arrastando {
+  cursor: grabbing;
+  z-index: 5;
+}
+
+.trono.arrastando .trono-nome {
+  background: var(--cor);
+  color: var(--fundo);
+}
+
+/* O trono flutua e o brilho "respira" */
+@keyframes pulsar {
+  0%, 100% {
+    translate: 0 0;
+    filter: drop-shadow(0 0 6px color-mix(in srgb, var(--cor) 35%, transparent));
+  }
+  50% {
+    translate: 0 -12px;
+    filter: drop-shadow(0 0 20px color-mix(in srgb, var(--cor) 80%, transparent));
+  }
+}
+
+/* =========================================================
+   4.0 BARRA DE ATALHOS (GitHub, LinkedIn, Currículo)
+   ========================================================= */
+.atalhos {
+  position: fixed;
+  z-index: 3;
+  top: 16px;
+  left: 16px;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.atalho {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.85rem;
+  background: rgba(10, 17, 34, 0.9);
+  border: 1px solid color-mix(in srgb, var(--sistema) 55%, transparent);
+  border-radius: 3px;
+  color: var(--texto);
+  font-family: "Rajdhani", system-ui, sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.atalho:hover,
+.atalho:focus-visible {
+  border-color: var(--sistema);
+  box-shadow: 0 0 14px rgba(77, 163, 255, 0.5);
+}
+
+/* Currículo em destaque: é o que o recrutador mais procura */
+.atalho-destaque {
+  background: var(--sistema);
+  border-color: var(--sistema);
+  color: var(--fundo);
+}
+
+.atalho-destaque:hover,
+.atalho-destaque:focus-visible {
+  background: #7dbcff;
+}
+
+.atalho-icone {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* =========================================================
+   4.1 BOTÃO DE SOM
+   ========================================================= */
+.botao-som {
+  position: fixed;
+  z-index: 3;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.45rem 0.9rem;
+  background: rgba(10, 17, 34, 0.9);
+  border: 1px solid color-mix(in srgb, var(--sistema) 55%, transparent);
+  border-radius: 3px;
+  color: var(--texto);
+  font-family: "Rajdhani", system-ui, sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.botao-som:hover,
+.botao-som:focus-visible {
+  border-color: var(--sistema);
+  box-shadow: 0 0 14px rgba(77, 163, 255, 0.5);
+}
+
+/* Barrinhas de equalizador: paradas quando desligado, dançam quando ligado */
+.barras {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+}
+
+.barras i {
+  width: 3px;
+  height: 4px;
+  background: var(--sistema);
+  border-radius: 1px;
+}
+
+.botao-som[aria-pressed="true"] .barras i {
+  animation: equalizar 1s ease-in-out infinite;
+}
+
+.botao-som[aria-pressed="true"] .barras i:nth-child(2) { animation-delay: -0.3s; }
+.botao-som[aria-pressed="true"] .barras i:nth-child(3) { animation-delay: -0.6s; }
+
+@keyframes equalizar {
+  0%, 100% { height: 4px; }
+  50%      { height: 14px; }
+}
+
+/* =========================================================
+   5. NOTIFICAÇÃO DE ENTRADA
+   ========================================================= */
+.notificacao {
+  position: fixed;
+  z-index: 2;
+  left: 50%;
+  bottom: 24px;
+  width: min(460px, calc(100% - 32px));
+  padding: 0.9rem 1.2rem;
+  background: rgba(10, 17, 34, 0.95);
+  border: 1px solid var(--sistema);
+  box-shadow: 0 0 22px rgba(77, 163, 255, 0.45);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 20px);
+  transition: opacity 0.4s, transform 0.4s;
+}
+
+.notificacao.visivel {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.notificacao.sumir {
+  opacity: 0;
+  transform: translate(-50%, 20px);
+}
+
+.notificacao-titulo {
+  color: var(--sistema);
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  font-size: 0.95rem;
+}
+
+.notificacao-texto {
+  min-height: 1.5em;
+  margin-top: 0.2rem;
+}
+
+/* cursor piscando enquanto digita */
+.notificacao-texto::after {
+  content: "▌";
+  color: var(--sistema);
+  margin-left: 2px;
+  animation: piscar 0.8s steps(1) infinite;
+}
+
+@keyframes piscar {
+  50% { opacity: 0; }
+}
+
+/* =========================================================
+   6. PAINÉIS (janelas do Sistema)
+   ========================================================= */
+.painel {
+  margin: auto;
+  width: min(580px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  border: 1px solid var(--cor);
+  border-radius: 4px;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 3px, rgba(255, 255, 255, 0.015) 3px 4px),
+    var(--janela);
+  color: var(--texto);
+  padding: 0; /* o espaçamento fica no conteúdo, para o clique fora funcionar */
+  box-shadow:
+    0 0 32px color-mix(in srgb, var(--cor) 45%, transparent),
+    inset 0 0 30px color-mix(in srgb, var(--cor) 12%, transparent);
+}
+
+.painel::backdrop {
+  background: rgba(2, 4, 10, 0.78);
+}
+
+/* a janela "abre" do centro para fora */
+.painel[open] {
+  animation: abrir-janela 0.35s ease-out;
+}
+
+@keyframes abrir-janela {
+  from { clip-path: inset(50% 0 50% 0); opacity: 0.4; }
+  to   { clip-path: inset(0 0 0 0); opacity: 1; }
+}
+
+.painel-conteudo {
+  position: relative;
+  padding: 2rem 1.9rem 1.9rem;
+  line-height: 1.6;
+}
+
+/* cantoneiras decorativas */
+.painel-conteudo::before,
+.painel-conteudo::after {
+  content: "";
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-color: var(--cor);
+  border-style: solid;
+  pointer-events: none;
+}
+
+.painel-conteudo::before {
+  top: 8px;
+  left: 8px;
+  border-width: 2px 0 0 2px;
+}
+
+.painel-conteudo::after {
+  bottom: 8px;
+  right: 8px;
+  border-width: 0 2px 2px 0;
+}
+
+.painel-etiqueta {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--cor);
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.painel-etiqueta::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, var(--cor), transparent);
+  margin-right: 2.5rem; /* espaço para o botão fechar */
+}
+
+.painel-conteudo h2 {
+  font-size: 2.1rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin: 0.2rem 0 1rem;
+  text-shadow: 0 0 12px color-mix(in srgb, var(--cor) 60%, transparent);
+}
+
+.painel-conteudo h3 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  margin: 1.4rem 0 0.6rem;
+}
+
+.bio {
+  color: var(--texto-suave);
+  margin-top: 1rem;
+}
+
+.fechar {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 40px;
+  height: 40px;
+  border: 1px solid color-mix(in srgb, var(--cor) 40%, transparent);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--texto);
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.fechar:hover,
+.fechar:focus-visible {
+  background: var(--cor);
+  color: var(--fundo);
+}
+
+/* Itens dentro dos painéis aparecem em sequência */
+.painel[open] .painel-conteudo > * {
+  animation: surgir-item 0.4s ease-out both;
+}
+
+.painel[open] .painel-conteudo > :nth-child(2) { animation-delay: 0.10s; }
+.painel[open] .painel-conteudo > :nth-child(3) { animation-delay: 0.15s; }
+.painel[open] .painel-conteudo > :nth-child(4) { animation-delay: 0.20s; }
+.painel[open] .painel-conteudo > :nth-child(5) { animation-delay: 0.25s; }
+.painel[open] .painel-conteudo > :nth-child(6) { animation-delay: 0.30s; }
+.painel[open] .painel-conteudo > :nth-child(7) { animation-delay: 0.35s; }
+
+@keyframes surgir-item {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ----- Tabela de status ----- */
+.status {
+  border: 1px solid color-mix(in srgb, var(--cor) 30%, transparent);
+  background: color-mix(in srgb, var(--cor) 5%, transparent);
+}
+
+.status div {
+  display: grid;
+  grid-template-columns: 9.5rem 1fr;
+  gap: 1rem;
+  padding: 0.55rem 1rem;
+}
+
+.status div + div {
+  border-top: 1px solid color-mix(in srgb, var(--cor) 18%, transparent);
+}
+
+.status dt {
+  color: var(--cor);
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ----- Etiquetas de habilidade ----- */
+.tags {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.tags li {
+  padding: 0.25rem 0.85rem;
+  border: 1px solid var(--cor);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--cor) 14%, transparent);
+  color: var(--texto);
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+/* ----- Missões (projetos) ----- */
+.missao {
+  position: relative;
+  border: 1px solid color-mix(in srgb, var(--cor) 35%, transparent);
+  border-left: 3px solid var(--cor);
+  background: color-mix(in srgb, var(--cor) 5%, transparent);
+  padding: 1rem 1.2rem;
+  margin-top: 1rem;
+}
+
+.missao-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.missao h3 {
+  margin: 0;
+}
+
+.missao p {
+  color: var(--texto-suave);
+  margin: 0.35rem 0 0.7rem;
+}
+
+.selo {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.1rem 0.65rem;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+}
+
+.selo-andamento { color: #f5b942; }
+.selo-concluida { color: #4ade80; }
+
+.link {
+  display: inline-block;
+  margin-top: 0.8rem;
+  color: var(--cor);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+/* ----- Botões de contato ----- */
+.botoes-contato {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.4rem;
+}
+
+.botao {
+  flex: 1 1 140px;
+  text-align: center;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--cor);
+  border-radius: 3px;
+  color: var(--texto);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 1.1rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: color-mix(in srgb, var(--cor) 10%, transparent);
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+.botao:hover,
+.botao:focus-visible {
+  background: var(--cor);
+  color: var(--fundo);
+  box-shadow: 0 0 18px var(--cor);
+}
+
+/* =========================================================
+   7. ACESSIBILIDADE E AJUSTES
+   ========================================================= */
+
+/* Com um painel aberto, o cenário para (evita que fique por cima do painel) */
+body:has(.painel[open]) .trono-desenho {
+  animation: none;
+  filter: none;
+}
+
+body:has(.painel[open]) .particulas {
+  display: none;
+}
+
+body:has(.painel[open]) .estandarte {
+  animation: none;
+}
+
+/* Respeita quem prefere menos animação */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .notificacao-texto::after {
+    display: none;
+  }
+}
+
+/* =========================================================
+   8. CELULAR: tronos em coluna
+   ========================================================= */
+@media (max-width: 700px) {
+  .salao {
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2.5rem;
+    padding: 2rem 16px 7rem; /* espaço para a notificação */
+  }
+
+  .rota {
+    display: none;
+  }
+
+  .trono {
+    position: relative;
+    left: auto;
+    top: auto;
+    transform: none;
+    width: min(200px, 60vw);
+    padding-top: 60%; /* espaço reservado para o estandarte acima do trono */
+  }
+
+  .estandarte {
+    top: 0;
+  }
+
+  .status div {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  /* no celular, os atalhos mostram só os ícones e o título desce um pouco */
+  .topo {
+    padding-top: 4.5rem;
+  }
+
+  .atalhos {
+    top: 12px;
+    left: 12px;
+  }
+
+  .atalho {
+    padding: 0.55rem 0.65rem;
+  }
+
+  .atalho-texto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  /* no celular, o botão de som mostra só as barrinhas */
+  .botao-som {
+    top: 12px;
+    right: 12px;
+    padding: 0.55rem 0.65rem;
+  }
+
+  .botao-som-texto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .painel-conteudo {
+    padding: 1.8rem 1.3rem 1.5rem;
+  }
+}
