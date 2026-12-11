@@ -16,6 +16,8 @@ tronos.forEach((trono) => {
 
     const painel = document.getElementById(trono.dataset.painel);
     painel.showModal();
+    // Sempre abre no topo (com o X visível), mesmo que antes tenha sido rolada
+    painel.scrollTop = 0;
   });
 });
 

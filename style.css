@@ -615,15 +615,18 @@ h1, h2, h3,
   margin-top: 1rem;
 }
 
+/* "sticky": o X acompanha a rolagem e continua visível em janelas compridas */
 .fechar {
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
+  position: sticky;
+  top: 0.75rem;
+  z-index: 3;
+  float: right;
+  margin: -1rem -0.9rem 0 0.75rem;
   width: 40px;
   height: 40px;
   border: 1px solid color-mix(in srgb, var(--cor) 40%, transparent);
   border-radius: 3px;
-  background: transparent;
+  background: var(--janela); /* fundo sólido: o texto rolando não aparece por trás */
   color: var(--texto);
   font-size: 1.6rem;
   line-height: 1;
