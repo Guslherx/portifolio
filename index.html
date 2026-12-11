@@ -130,7 +130,6 @@
       <span class="atalho-texto">LinkedIn</span>
     </a>
 
-    <!-- Coloque seu currículo atualizado nesta pasta com o nome curriculo.pdf -->
     <a class="atalho atalho-destaque" href="curriculo.pdf" download="Curriculo_Guilherme_Vieira.pdf">
       <svg class="atalho-icone" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M12 4 V15 M7.5 10.5 L12 15 L16.5 10.5 M5 19.5 H19" />
@@ -211,9 +210,12 @@
       <h3>Habilidades</h3>
       <ul class="tags">
         <li>PHP</li>
+        <li>Laravel</li>
         <li>MySQL</li>
-        <li>Java</li>
+        <li>Web scraping</li>
+        <li>JavaScript</li>
         <li>Python</li>
+        <li>Java</li>
         <li>Git</li>
       </ul>
     </div>
@@ -225,15 +227,36 @@
       <p class="painel-etiqueta">[ Sistema ] Registro de missões</p>
       <h2>Projetos</h2>
 
-      <!-- TODO: atualizar com seus projetos reais -->
       <article class="missao">
         <div class="missao-topo">
-          <h3>Sistema de Reservas</h3>
-          <span class="selo selo-andamento">Em andamento</span>
+          <h3>Radar de Vagas</h3>
+          <span class="selo selo-concluida">Concluída</span>
         </div>
-        <p>Sistema web de reservas que impede agendar um horário já ocupado.</p>
-        <ul class="tags"><li>PHP</li><li>MySQL</li></ul>
-        <a href="#" class="link">Ver código →</a>
+        <p>Monitora as páginas de vagas de empresas de BH e avisa no Telegram quando surge uma vaga nova.
+          Coleta de 3 plataformas diferentes (Gupy, Quickin e Greenhouse), banco de dados e painel web com busca e filtros.</p>
+        <ul class="tags"><li>PHP</li><li>Web scraping</li><li>SQLite</li><li>API do Telegram</li></ul>
+        <a href="https://github.com/Guslherx/radar-vagas" class="link" target="_blank" rel="noopener">Ver código →</a>
+      </article>
+
+      <article class="missao">
+        <div class="missao-topo">
+          <h3>Rastreador de Candidaturas</h3>
+          <span class="selo selo-concluida">Concluída</span>
+        </div>
+        <p>Acompanha candidaturas de emprego por etapa, com login de usuários, histórico de status e painel com taxa de resposta.
+          Protegido contra SQL Injection, XSS, CSRF e IDOR, com testes.</p>
+        <ul class="tags"><li>PHP</li><li>MySQL</li><li>HTML</li><li>CSS</li></ul>
+        <a href="https://github.com/Guslherx/rastreador-candidaturas" class="link" target="_blank" rel="noopener">Ver código →</a>
+      </article>
+
+      <article class="missao">
+        <div class="missao-topo">
+          <h3>Iris Machine</h3>
+          <span class="selo selo-colaboracao">Colaboração</span>
+        </div>
+        <p>Sistema de captação e gestão de leads feito com um colega. Colaborei no back-end do módulo de leads e
+          coloquei o sistema em produção na Laravel Cloud, com deploy automático pelo GitHub.</p>
+        <ul class="tags"><li>PHP</li><li>Laravel</li><li>MySQL</li><li>Laravel Cloud</li></ul>
       </article>
 
       <article class="missao">
@@ -241,9 +264,9 @@
           <h3>Este portfólio</h3>
           <span class="selo selo-concluida">Concluída</span>
         </div>
-        <p>Portfólio interativo em formato de salão de tronos, feito do zero.</p>
+        <p>Portfólio interativo em formato de salão de tronos, com tronos que podem ser arrastados e música gerada no navegador.</p>
         <ul class="tags"><li>HTML</li><li>CSS</li><li>JavaScript</li></ul>
-        <a href="https://github.com/Guslherx" class="link">Ver código →</a>
+        <a href="https://github.com/Guslherx/portifolio" class="link" target="_blank" rel="noopener">Ver código →</a>
       </article>
     </div>
   </dialog>
@@ -254,11 +277,13 @@
       <p class="painel-etiqueta">[ Sistema ] Canal de comunicação</p>
       <h2>Contato</h2>
       <p class="bio">Estou aberto a oportunidades de estágio. Vamos conversar?</p>
+      <p class="bio">✉ <a href="mailto:guilherme.lisboa.dev@gmail.com" class="link-email">guilherme.lisboa.dev@gmail.com</a></p>
 
       <div class="botoes-contato">
         <a class="botao" href="https://github.com/Guslherx" target="_blank" rel="noopener">GitHub</a>
         <a class="botao" href="https://www.linkedin.com/in/guilherme-vieira-434709279/" target="_blank" rel="noopener">LinkedIn</a>
-        <a class="botao" href="mailto:gamiyato223@gmail.com">E-mail</a>
+        <a class="botao" href="mailto:guilherme.lisboa.dev@gmail.com">E-mail</a>
+        <a class="botao" href="curriculo.pdf" download="Curriculo_Guilherme_Vieira.pdf">Currículo</a>
       </div>
     </div>
   </dialog>

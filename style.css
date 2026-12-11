@@ -736,6 +736,12 @@ h1, h2, h3,
 
 .selo-andamento { color: #f5b942; }
 .selo-concluida { color: #4ade80; }
+.selo-colaboracao { color: #7dd3fc; }
+
+.link-email {
+  color: var(--cor);
+  font-weight: 600;
+}
 
 .link {
   display: inline-block;
