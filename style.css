@@ -213,19 +213,38 @@ h1, h2, h3,
 
 .trono-desenho {
   width: 100%;
-  aspect-ratio: 240 / 260;
+  aspect-ratio: 240 / 300;
   animation: pulsar 4s ease-in-out infinite;
   animation-delay: var(--atraso, 0s);
   transition: transform 0.3s ease;
 }
 
-/* Partes do desenho: tons da pedra */
-.r-claro  { fill: #6b7187; stroke: #8b91a7; stroke-width: 0.6; stroke-linejoin: round; }
-.r-medio  { fill: #464b5f; stroke: #2a2e3c; stroke-width: 0.6; stroke-linejoin: round; }
-.r-escuro { fill: #2b2f3e; stroke: #1c1f2a; stroke-width: 0.6; stroke-linejoin: round; }
-.r-sombra { fill: #10131b; stroke: #050608; stroke-width: 1; }
-.realce   { opacity: 0.55; }
-.lasca    { fill: none; stroke: #191c26; stroke-width: 1.4; stroke-linecap: round; }
+/* Partes do desenho: pedra azulada com luz de cima (degradês definidos no SVG) */
+.laje     { fill: url(#g-laje);    stroke: #22314b; stroke-width: 1; stroke-linejoin: round; }
+.lateral  { fill: url(#g-lateral); stroke: #141d2e; stroke-width: 0.8; stroke-linejoin: round; }
+.base     { fill: url(#g-base);    stroke: #26385a; stroke-width: 0.8; stroke-linejoin: round; }
+.topo     { fill: #b4c8e0; stroke: #d3e1f1; stroke-width: 0.6; stroke-linejoin: round; }
+.fratura  { fill: #0b111c; }
+.aresta   { fill: none; stroke: #dce8f7; stroke-width: 1.6; stroke-linejoin: round; opacity: 0.8; }
+
+/* Entalhes na pedra */
+.entalhe      { fill: none; stroke: #23334f; stroke-width: 2.4; stroke-linejoin: round; }
+.entalhe-luz  { fill: none; stroke: #c9daee; stroke-width: 1; opacity: 0.55; }
+.entalhe-fino { fill: none; stroke: #22324d; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.voluta       { fill: #9fb6d3; stroke: #2a3c5c; stroke-width: 1.2; }
+.voluta-centro{ fill: #2a3c5c; }
+
+/* Musgo */
+.musgo        { fill: #5fa06c; }
+.musgo-escuro { fill: #2f6640; }
+.musgo-gota   { fill: none; stroke: #3d7a4e; stroke-width: 1.6; stroke-linecap: round; opacity: 0.85; }
+
+/* Cacos e névoa */
+.caco        { fill: url(#g-caco); stroke: #e3eefb; stroke-width: 0.8; stroke-linejoin: round; }
+.caco-face   { fill: #e9f2fc; opacity: 0.55; }
+.caco-escuro { fill: #2b3c5a; stroke: #1a263b; stroke-width: 0.8; stroke-linejoin: round; }
+.nevoa       { fill: url(#g-nevoa); }
+.nevoa-frente{ opacity: 0.7; }
 
 /* Partes que brilham com a cor do trono */
 .aura         { fill: var(--cor); opacity: 0.3; }
@@ -233,7 +252,9 @@ h1, h2, h3,
 .fenda        { fill: none; stroke: color-mix(in srgb, var(--cor) 55%, #fff); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 .runa         { fill: none; stroke: var(--cor); stroke-width: 2.2; stroke-linecap: round; }
 .runa-cheia   { fill: var(--cor); }
-.runa-brilho  { fill: var(--cor); opacity: 0.18; }
+.runa-brilho  { fill: var(--cor); opacity: 0.22; }
+.runa-fina    { fill: none; stroke: var(--cor); stroke-width: 1; opacity: 0.6; stroke-dasharray: 3 4; }
+.contorno     { fill: none; stroke: var(--cor); stroke-width: 2; stroke-linecap: round; opacity: 0.65; }
 .cristal      { fill: color-mix(in srgb, var(--cor) 80%, #fff); stroke: var(--cor); stroke-width: 0.8; opacity: 0.95; }
 
 /* ----- Estandarte atrás do trono ----- */
@@ -241,7 +262,7 @@ h1, h2, h3,
   position: absolute;
   z-index: -1;            /* fica atrás do trono, na frente do feixe de luz */
   left: 50%;
-  top: -44%;
+  top: -45%;
   width: 78%;
   aspect-ratio: 120 / 230;
   margin-left: -39%;      /* centraliza (metade da largura) */

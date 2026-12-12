@@ -13,74 +13,129 @@
 
   <!-- ===== Desenho do trono (criado uma vez, reutilizado com <use>) ===== -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <!-- Trono de pedra bruta: cada bloco tem 3 tons (topo claro, frente média, lateral escura)
-         para parecer rocha facetada. As rachaduras e cristais brilham com a cor do trono. -->
-    <symbol id="desenho-trono" viewBox="0 0 240 260">
-      <!-- brilho no chão -->
-      <ellipse class="aura" cx="120" cy="246" rx="104" ry="13" />
+    <!-- Trono de laje partida: monólito de pedra azulada com iluminação em degradê,
+         fratura no meio, moldura e runas entalhadas, musgo escorrendo, cacos e névoa.
+         Rachaduras, sigilo e luz de contorno brilham com a cor de cada trono. -->
+    <defs>
+      <linearGradient id="g-laje" x1="0" y1="0" x2="0.9" y2="1">
+        <stop offset="0" stop-color="#a7bfdb" />
+        <stop offset="0.45" stop-color="#6f8cb2" />
+        <stop offset="1" stop-color="#2f4466" />
+      </linearGradient>
+      <linearGradient id="g-lateral" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#18233a" />
+        <stop offset="1" stop-color="#33476a" />
+      </linearGradient>
+      <linearGradient id="g-base" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#8da7c6" />
+        <stop offset="1" stop-color="#34496b" />
+      </linearGradient>
+      <linearGradient id="g-caco" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#c9dcf2" />
+        <stop offset="1" stop-color="#5d7aa3" />
+      </linearGradient>
+      <radialGradient id="g-nevoa">
+        <stop offset="0" stop-color="#c8dcff" stop-opacity="0.5" />
+        <stop offset="1" stop-color="#c8dcff" stop-opacity="0" />
+      </radialGradient>
+      <filter id="f-nevoa" x="-30%" y="-80%" width="160%" height="260%">
+        <feGaussianBlur stdDeviation="5" />
+      </filter>
+    </defs>
 
-      <!-- cascalho atrás -->
-      <polygon class="r-escuro" points="14,244 18,234 30,232 34,242 24,249" />
-      <polygon class="r-escuro" points="206,246 211,235 224,237 228,246 217,251" />
+    <symbol id="desenho-trono" viewBox="0 0 240 300">
+      <!-- brilho e névoa no chão (atrás) -->
+      <ellipse class="aura" cx="120" cy="284" rx="112" ry="13" />
+      <ellipse class="nevoa" cx="120" cy="268" rx="116" ry="20" filter="url(#f-nevoa)" />
 
-      <!-- degrau de baixo -->
-      <polygon class="r-medio"  points="20,240 26,216 214,216 220,240 170,249 70,249" />
-      <polygon class="r-claro"  points="26,216 58,205 182,205 214,216 180,222 60,222" />
-      <polygon class="r-escuro" points="20,240 26,216 60,222 56,247" />
-      <polygon class="r-escuro" points="220,240 214,216 180,222 184,247" />
+      <!-- cacos atrás -->
+      <polygon class="caco-escuro" points="6,276 16,252 30,262 26,282" />
+      <polygon class="caco-escuro" points="214,280 222,254 236,268 230,284" />
 
-      <!-- degrau de cima -->
-      <polygon class="r-medio"  points="44,212 49,191 191,191 196,212 160,217 80,217" />
-      <polygon class="r-claro"  points="49,191 80,183 160,183 191,191 162,198 78,198" />
-      <polygon class="r-escuro" points="44,212 49,191 78,198 76,216" />
+      <!-- base em dois degraus -->
+      <polygon class="base"   points="16,282 22,258 218,258 224,282 120,292" />
+      <polygon class="topo"   points="22,258 38,248 202,248 218,258 120,264" />
+      <polygon class="lateral" points="16,282 22,258 120,264 120,292" />
+      <path class="entalhe-fino" d="M44 266 v18 M70 268 v20 M170 268 v20 M196 266 v18" />
 
-      <!-- encosto: grande laje de pedra pontiaguda -->
-      <polygon class="r-medio"  points="76,156 72,98 80,62 94,36 108,22 118,5 128,20 138,11 150,34 162,60 170,98 166,156" />
-      <polygon class="r-escuro" points="76,156 72,98 80,62 94,36 108,22 118,5 112,58 104,156" />
-      <polygon class="r-claro realce" points="128,20 138,11 150,34 162,60 170,98 166,156 142,156 134,62" />
-      <!-- nicho entalhado no centro -->
-      <polygon class="r-sombra" points="96,150 96,102 120,64 144,102 144,150" />
+      <!-- ===== laje: pedaço de baixo ===== -->
+      <polygon class="lateral" points="54,250 52,152 64,150 66,250" />
+      <polygon class="laje"    points="66,250 64,150 182,144 184,250" />
 
-      <!-- assento -->
-      <polygon class="r-medio"  points="62,192 64,152 176,152 178,192 150,197 90,197" />
-      <polygon class="r-claro"  points="64,152 92,143 148,143 176,152 152,160 88,160" />
-      <polygon class="r-escuro" points="62,192 64,152 88,160 86,195" />
+      <!-- ===== laje: pedaço de cima (partido, levemente deslocado) ===== -->
+      <polygon class="lateral" points="48,150 46,42 58,38 62,148" />
+      <polygon class="laje"    points="62,148 58,38 68,28 78,32 88,18 100,26 112,8 126,20 140,10 154,24 168,14 180,30 186,140" />
+      <!-- fratura entre os dois pedaços -->
+      <polygon class="fratura" points="52,151 88,141 108,152 138,139 186,141 184,147 140,145 108,158 88,147 54,154" />
+      <!-- luz no topo lascado -->
+      <path class="aresta" d="M58 38 L68 28 L78 32 L88 18 L100 26 L112 8 L126 20 L140 10 L154 24 L168 14 L180 30" />
 
-      <!-- braços: dois pedregulhos -->
-      <polygon class="r-medio"  points="38,192 34,152 45,127 66,121 81,132 83,192" />
-      <polygon class="r-claro"  points="34,152 45,127 66,121 81,132 70,144 48,148" />
-      <polygon class="r-escuro" points="38,192 34,152 48,148 52,192" />
+      <!-- moldura entalhada -->
+      <path class="entalhe" d="M76 134 L74 50 L172 42 L174 130 Z" />
+      <path class="entalhe-luz" d="M77 133 L75 51 L171 43" />
+      <path class="entalhe" d="M78 240 L77 162 L172 156 L173 238 Z" />
 
-      <polygon class="r-medio"  points="202,192 206,152 195,127 174,121 159,132 157,192" />
-      <polygon class="r-claro"  points="206,152 195,127 174,121 159,132 170,144 192,148" />
-      <polygon class="r-escuro" points="202,192 206,152 192,148 188,192" />
+      <!-- runas gravadas nas laterais da moldura -->
+      <path class="entalhe-fino" d="M84 60 v8 h5 M84 74 l5 5 l-5 5 M84 92 v9 M81 96 h7 M84 108 h5 v8 M84 122 l4 -4 l4 4" />
+      <path class="entalhe-fino" d="M162 54 v8 h-5 M162 68 l-5 5 l5 5 M162 86 v9 M159 90 h7 M162 102 h-5 v8 M162 116 l-4 -4 l-4 4" />
 
-      <!-- lascas e marcas na pedra -->
-      <path class="lasca" d="M84 112 l7 -3 M152 128 l6 3 M58 233 l8 -2 M178 231 l8 2 M100 178 l7 2 M70 170 l-6 4 M170 172 l6 4 M88 76 l5 -4" />
+      <!-- sigilo central -->
+      <circle class="runa-brilho" cx="124" cy="90" r="27" />
+      <circle class="runa" cx="124" cy="90" r="17" />
+      <circle class="runa-fina" cx="124" cy="90" r="22" />
+      <path class="runa" d="M124 62 v-6 M124 118 v6 M96 90 h-6 M152 90 h6 M104 70 l-4 -4 M144 70 l4 -4 M104 110 l-4 4 M144 110 l4 4" />
+      <polygon class="runa-cheia" points="124,78 133,90 124,102 115,90" />
 
-      <!-- rachaduras com energia: um traço largo e suave (brilho) + um fino (núcleo) -->
-      <path class="fenda-brilho" d="M118 7 L113 26 L120 40 L111 58  M160 66 L151 86 L157 104 L148 126  M120 206 L114 214 L122 223 L116 234 L120 247  M132 162 L138 175 L131 188  M48 152 L57 164 L52 180" />
-      <path class="fenda"        d="M118 7 L113 26 L120 40 L111 58  M160 66 L151 86 L157 104 L148 126  M120 206 L114 214 L122 223 L116 234 L120 247  M132 162 L138 175 L131 188  M48 152 L57 164 L52 180" />
+      <!-- rachaduras ramificadas -->
+      <path class="fenda-brilho" d="M112 8 L108 30 L116 46 L110 60  M168 14 L160 40 L168 58 L158 80 L164 96 M164 58 L176 70  M70 60 L80 78 L74 96 L84 112  M80 78 L68 88  M138 160 L130 182 L140 200 L132 226 L138 248  M130 182 L118 192  M120 264 L112 274 L120 284" />
+      <path class="fenda"        d="M112 8 L108 30 L116 46 L110 60  M168 14 L160 40 L168 58 L158 80 L164 96 M164 58 L176 70  M70 60 L80 78 L74 96 L84 112  M80 78 L68 88  M138 160 L130 182 L140 200 L132 226 L138 248  M130 182 L118 192  M120 264 L112 274 L120 284" />
 
-      <!-- runa entalhada no nicho -->
-      <circle class="runa-brilho" cx="120" cy="100" r="16" />
-      <circle class="runa" cx="120" cy="100" r="10" />
-      <polygon class="runa-cheia" points="120,93 126,100 120,107 114,100" />
-      <path class="runa" d="M120 114 V142 M112 124 H128 M114 136 H126" />
+      <!-- luz de contorno na borda direita -->
+      <path class="contorno" d="M180 30 L186 140 M184 147 L184 250" />
 
-      <!-- cristais brotando da pedra -->
-      <polygon class="cristal" points="48,124 52,102 57,124" />
-      <polygon class="cristal" points="56,123 62,94 68,122" />
-      <polygon class="cristal" points="66,122 70,108 73,123" />
-      <polygon class="cristal" points="174,122 178,106 182,122" />
-      <polygon class="cristal" points="182,123 188,96 194,124" />
-      <polygon class="cristal" points="33,238 37,220 41,238" />
-      <polygon class="cristal" points="199,236 204,216 209,236" />
+      <!-- musgo com gotas escorrendo -->
+      <path class="musgo-escuro" d="M64 34 q14 -10 26 -2 q10 8 -2 14 q-14 6 -24 -2 z" />
+      <path class="musgo"        d="M70 32 q8 -6 16 -1 q4 6 -6 8 q-8 2 -10 -7 z" />
+      <path class="musgo-gota"   d="M74 42 v14 M82 44 v9" />
+      <path class="musgo-escuro" d="M146 18 q14 -4 22 6 q0 12 -14 9 q-12 -3 -8 -15 z" />
+      <path class="musgo"        d="M150 20 q8 -2 12 4 q-2 6 -8 4 z" />
+      <path class="musgo-gota"   d="M156 32 v16 M163 30 v10" />
+      <path class="musgo-escuro" d="M166 150 q12 0 14 12 q-6 10 -14 2 q-6 -8 0 -14 z" />
+      <path class="musgo-gota"   d="M172 166 v12" />
+      <path class="musgo-escuro" d="M66 200 q10 -6 16 2 q0 10 -10 8 q-8 -2 -6 -10 z" />
 
-      <!-- cascalho na frente -->
-      <polygon class="r-medio" points="30,252 35,243 44,245 42,253" />
-      <polygon class="r-medio" points="194,253 199,245 209,248 205,255" />
-      <polygon class="r-claro" points="150,252 154,247 162,248 160,254" />
+      <!-- assento esculpido -->
+      <polygon class="lateral" points="72,252 74,198 86,190 84,252" />
+      <polygon class="base"    points="84,252 86,198 168,198 170,252" />
+      <polygon class="topo"    points="86,198 96,188 158,188 168,198" />
+      <path class="entalhe" d="M96 244 L97 208 L158 208 L159 244 Z" />
+      <path class="entalhe-fino" d="M110 218 h34 M110 226 h34 M110 234 h34" />
+
+      <!-- braços com volutas -->
+      <polygon class="base" points="48,252 48,214 72,210 74,252" />
+      <polygon class="topo" points="44,214 52,204 74,204 72,212" />
+      <circle class="voluta" cx="48" cy="210" r="7" />
+      <circle class="voluta-centro" cx="48" cy="210" r="2.5" />
+      <polygon class="base" points="192,252 192,214 168,210 168,252" />
+      <polygon class="topo" points="196,214 188,204 168,204 170,212" />
+      <circle class="voluta" cx="192" cy="210" r="7" />
+      <circle class="voluta-centro" cx="192" cy="210" r="2.5" />
+
+      <!-- cristais -->
+      <polygon class="cristal" points="30,258 35,232 41,258" />
+      <polygon class="cristal" points="40,256 44,242 48,256" />
+      <polygon class="cristal" points="196,258 202,228 208,258" />
+      <polygon class="cristal" points="207,256 210,244 213,256" />
+
+      <!-- cacos grandes na frente -->
+      <polygon class="caco"        points="2,298 14,270 34,262 44,286 30,300" />
+      <polygon class="caco-face"   points="14,270 34,262 30,280" />
+      <polygon class="caco"        points="186,300 198,276 222,270 238,292 226,300" />
+      <polygon class="caco-face"   points="198,276 222,270 214,288" />
+      <polygon class="caco-escuro" points="96,300 102,290 116,292 112,300" />
+
+      <!-- névoa na frente -->
+      <ellipse class="nevoa nevoa-frente" cx="120" cy="290" rx="100" ry="10" filter="url(#f-nevoa)" />
     </symbol>
 
     <!-- Estandarte: tecido pendurado numa haste, com emblema rúnico -->
@@ -153,25 +208,25 @@
   <main class="salao" aria-label="Salão dos Tronos">
     <!-- Linha de energia ligando os tronos (só em telas largas) -->
     <svg class="rota" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M180 390 Q 340 240 500 290 T 820 378" />
+      <path d="M180 430 Q 340 300 500 366 T 820 424" />
     </svg>
 
     <!-- Cada trono é um botão. data-painel diz qual painel ele abre. -->
-    <button class="trono" style="--x: 18%; --y: 64%; --cor: #4da3ff;" data-painel="sobre">
+    <button class="trono" style="--x: 18%; --y: 70%; --cor: #4da3ff;" data-painel="sobre">
       <svg class="estandarte" aria-hidden="true"><use href="#desenho-estandarte" /></svg>
       <svg class="trono-desenho" aria-hidden="true"><use href="#desenho-trono" /></svg>
       <span class="trono-numero">I</span>
       <span class="trono-nome">Sobre mim</span>
     </button>
 
-    <button class="trono" style="--x: 50%; --y: 47%; --cor: #a970ff; --atraso: -1.3s;" data-painel="projetos">
+    <button class="trono" style="--x: 50%; --y: 60%; --cor: #a970ff; --atraso: -1.3s;" data-painel="projetos">
       <svg class="estandarte" aria-hidden="true"><use href="#desenho-estandarte" /></svg>
       <svg class="trono-desenho" aria-hidden="true"><use href="#desenho-trono" /></svg>
       <span class="trono-numero">II</span>
       <span class="trono-nome">Projetos</span>
     </button>
 
-    <button class="trono" style="--x: 82%; --y: 62%; --cor: #36d6c3; --atraso: -2.6s;" data-painel="contato">
+    <button class="trono" style="--x: 82%; --y: 69%; --cor: #36d6c3; --atraso: -2.6s;" data-painel="contato">
       <svg class="estandarte" aria-hidden="true"><use href="#desenho-estandarte" /></svg>
       <svg class="trono-desenho" aria-hidden="true"><use href="#desenho-trono" /></svg>
       <span class="trono-numero">III</span>
